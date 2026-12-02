@@ -11,6 +11,10 @@ window.mavericks-layer-window {{
     background-color: transparent;
 }}
 
+.mavericks-desktop-bg {{
+    background-image: linear-gradient(135deg, {desktop_bg_start} 0%, {desktop_bg_mid} 52%, {desktop_bg_end} 100%);
+}}
+
 .shell-surface {{
     color: {text_primary};
     border: 1px solid {surface_border};
@@ -95,6 +99,9 @@ window.mavericks-layer-window {{
         r_large = tokens.radii.large,
         sp_medium = tokens.spacing.medium,
         sp_large = tokens.spacing.large,
+        desktop_bg_start = tokens.colors.desktop_bg_start,
+        desktop_bg_mid = tokens.colors.desktop_bg_mid,
+        desktop_bg_end = tokens.colors.desktop_bg_end,
     )
 }
 
@@ -107,6 +114,7 @@ mod tests {
     fn base_css_contains_expected_selectors() {
         let css = base_css(&DesignTokens::dark());
         for selector in [
+            ".mavericks-desktop-bg",
             ".shell-surface",
             ".mavericks-panel",
             ".mavericks-dock",
