@@ -172,6 +172,80 @@ window.mavericks-layer-window {{
     padding: 8px 16px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
 }}
+
+.mavericks-control-centre {{
+    background-color: {popover_bg};
+    border-radius: {r_xlarge}px;
+    border: 1px solid {surface_border};
+    padding: {sp_large}px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+}}
+
+.cc-section {{
+    background-color: rgba(255, 255, 255, 0.06);
+    border-radius: {r_medium}px;
+    border: 1px solid {surface_border};
+    padding: 12px;
+}}
+
+.cc-tile {{
+    background-color: rgba(255, 255, 255, 0.08);
+    color: {text_primary};
+    border: 1px solid {surface_border};
+    border-radius: {r_medium}px;
+    padding: 10px 12px;
+    font-weight: 600;
+}}
+
+.cc-tile:hover {{
+    background-color: rgba(255, 255, 255, 0.14);
+}}
+
+.cc-tile-active {{
+    background-color: rgba(53, 132, 228, 0.34);
+    border-color: {accent};
+}}
+
+.cc-tile-active:hover {{
+    background-color: rgba(53, 132, 228, 0.44);
+}}
+
+.mavericks-notification-centre {{
+    background-color: {popover_bg};
+    border-radius: {r_xlarge}px;
+    border: 1px solid {surface_border};
+    padding: {sp_large}px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+}}
+
+.mavericks-notification-toast {{
+    background-color: {popover_bg};
+    border-radius: {r_large}px;
+    border: 1px solid {surface_border};
+    padding: 12px 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}}
+
+.notification-card {{
+    background-color: rgba(255, 255, 255, 0.06);
+    border-radius: {r_medium}px;
+    border: 1px solid {surface_border};
+    padding: 10px 12px;
+}}
+
+.notification-critical {{
+    border: 1px solid #e01b24;
+}}
+
+.notification-badge {{
+    background-color: {accent};
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 0.78em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}}
 "#,
         text_primary = tokens.colors.text_primary,
         text_secondary = tokens.colors.text_secondary,
@@ -214,6 +288,10 @@ mod tests {
             ".mavericks-launcher",
             ".mavericks-widget-card",
             ".widget-edit-active",
+            ".mavericks-control-centre",
+            ".cc-tile-active",
+            ".mavericks-notification-toast",
+            ".notification-badge",
         ] {
             assert!(css.contains(selector), "missing selector {selector}");
         }
