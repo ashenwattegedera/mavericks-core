@@ -1,0 +1,120 @@
+use crate::tokens::DesignTokens;
+
+/// Generates GTK4-compatible base CSS for Mavericks shell surfaces from [`DesignTokens`].
+///
+/// Note: Wayland backdrop blur is applied by `mavericks-compositor` in Phase 4 (ADR-004);
+/// this stylesheet provides translucent RGBA surfaces and subtle hairline borders.
+pub fn base_css(tokens: &DesignTokens) -> String {
+    format!(
+        r#"
+window.mavericks-layer-window {{
+    background-color: transparent;
+}}
+
+.shell-surface {{
+    color: {text_primary};
+    border: 1px solid {surface_border};
+}}
+
+.mavericks-panel {{
+    background-color: {panel_bg};
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid {surface_border};
+    padding: 0 {panel_pad}px;
+    min-height: {panel_height}px;
+}}
+
+.panel-button {{
+    background-color: transparent;
+    border: none;
+    border-radius: {r_small}px;
+    padding: 4px 10px;
+    color: {text_primary};
+    font-weight: 600;
+}}
+
+.panel-button:hover {{
+    background-color: rgba(255, 255, 255, 0.10);
+}}
+
+.panel-app-title {{
+    font-weight: 700;
+    color: {text_primary};
+    padding: 0 8px;
+}}
+
+.panel-status {{
+    color: {text_secondary};
+    padding: 0 6px;
+}}
+
+.panel-clock {{
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: {text_primary};
+    padding: 0 6px;
+}}
+
+.mavericks-dock {{
+    background-color: {dock_bg};
+    border-radius: {r_large}px;
+    padding: {sp_medium}px {sp_large}px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+}}
+
+.dock-item {{
+    background-color: transparent;
+    border: none;
+    border-radius: {r_medium}px;
+    padding: 4px;
+}}
+
+.dock-item:hover {{
+    background-color: rgba(255, 255, 255, 0.08);
+}}
+
+.dock-indicator {{
+    min-width: 5px;
+    min-height: 5px;
+    border-radius: 999px;
+    background-color: {accent};
+}}
+"#,
+        text_primary = tokens.colors.text_primary,
+        text_secondary = tokens.colors.text_secondary,
+        surface_border = tokens.colors.surface_border,
+        panel_bg = tokens.colors.panel_bg,
+        panel_pad = tokens.panel.horizontal_padding,
+        panel_height = tokens.panel.height,
+        dock_bg = tokens.colors.dock_bg,
+        accent = tokens.colors.accent,
+        r_small = tokens.radii.small,
+        r_medium = tokens.radii.medium,
+        r_large = tokens.radii.large,
+        sp_medium = tokens.spacing.medium,
+        sp_large = tokens.spacing.large,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::base_css;
+    use crate::tokens::DesignTokens;
+
+    #[test]
+    fn base_css_contains_expected_selectors() {
+        let css = base_css(&DesignTokens::dark());
+        for selector in [
+            ".shell-surface",
+            ".mavericks-panel",
+            ".mavericks-dock",
+            ".dock-item",
+            ".panel-button",
+            ".panel-clock",
+        ] {
+            assert!(css.contains(selector), "missing selector {selector}");
+        }
+    }
+}
