@@ -85,6 +85,93 @@ window.mavericks-layer-window {{
     border-radius: 999px;
     background-color: {accent};
 }}
+
+.dock-indicator-hidden {{
+    min-width: 5px;
+    min-height: 5px;
+    opacity: 0;
+}}
+
+.mavericks-launcher {{
+    background-color: {popover_bg};
+    border-radius: {r_xlarge}px;
+    border: 1px solid {surface_border};
+    padding: {sp_large}px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+}}
+
+.launcher-entry {{
+    background-color: rgba(255, 255, 255, 0.08);
+    color: {text_primary};
+    border: 1px solid {surface_border};
+    border-radius: {r_medium}px;
+    padding: 10px 14px;
+    font-size: 1.1em;
+}}
+
+.launcher-list {{
+    background-color: transparent;
+}}
+
+.launcher-row {{
+    border-radius: {r_medium}px;
+    padding: 8px 10px;
+}}
+
+.launcher-row:selected {{
+    background-color: rgba(53, 132, 228, 0.28);
+}}
+
+.mavericks-widget-card {{
+    background-color: {dock_bg};
+    border-radius: {r_large}px;
+    border: 1px solid {surface_border};
+    padding: {sp_large}px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+}}
+
+.widget-title {{
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: {text_secondary};
+}}
+
+.widget-clock-time {{
+    font-size: 2.4em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: {text_primary};
+}}
+
+.widget-clock-date {{
+    font-size: 0.95em;
+    color: {text_secondary};
+}}
+
+.widget-metric-label {{
+    font-size: 0.9em;
+    color: {text_secondary};
+}}
+
+.widget-metric-value {{
+    font-size: 0.9em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: {text_primary};
+}}
+
+.widget-edit-active {{
+    border: 2px dashed {accent};
+}}
+
+.widget-edit-banner {{
+    background-color: {popover_bg};
+    border-radius: 999px;
+    border: 1px solid {surface_border};
+    padding: 8px 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}}
 "#,
         text_primary = tokens.colors.text_primary,
         text_secondary = tokens.colors.text_secondary,
@@ -93,10 +180,12 @@ window.mavericks-layer-window {{
         panel_pad = tokens.panel.horizontal_padding,
         panel_height = tokens.panel.height,
         dock_bg = tokens.colors.dock_bg,
+        popover_bg = tokens.colors.popover_bg,
         accent = tokens.colors.accent,
         r_small = tokens.radii.small,
         r_medium = tokens.radii.medium,
         r_large = tokens.radii.large,
+        r_xlarge = tokens.radii.xlarge,
         sp_medium = tokens.spacing.medium,
         sp_large = tokens.spacing.large,
         desktop_bg_start = tokens.colors.desktop_bg_start,
@@ -119,8 +208,12 @@ mod tests {
             ".mavericks-panel",
             ".mavericks-dock",
             ".dock-item",
+            ".dock-indicator-hidden",
             ".panel-button",
             ".panel-clock",
+            ".mavericks-launcher",
+            ".mavericks-widget-card",
+            ".widget-edit-active",
         ] {
             assert!(css.contains(selector), "missing selector {selector}");
         }
