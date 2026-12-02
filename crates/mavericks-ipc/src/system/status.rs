@@ -28,9 +28,21 @@ impl Default for SystemStatusSnapshot {
     }
 }
 
+/// Commands issued from the Control Centre UI to the background system status service.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ControlAction {
+    SetWifi(bool),
+    SetBluetooth(bool),
+    SetVolume(u8),
+    SetMuted(bool),
+    SetDoNotDisturb(bool),
+    SessionLock,
+    SessionSuspend,
+}
+
 #[cfg(test)]
 mod tests {
-    use super::SystemStatusSnapshot;
+    use super::{ControlAction, SystemStatusSnapshot};
 
     #[test]
     fn system_status_json_roundtrip() {
@@ -47,5 +59,23 @@ mod tests {
         let encoded = serde_json::to_string(&status).expect("serialize");
         let decoded: SystemStatusSnapshot = serde_json::from_str(&encoded).expect("deserialize");
         assert_eq!(decoded, status);
+    }
+
+    #[test]
+    fn control_action_json_roundtrip() {
+        let actions = [
+            ControlAction::SetWifi(true),
+            ControlAction::SetBluetooth(false),
+            ControlAction::SetVolume(65),
+            ControlAction::SetMuted(true),
+            ControlAction::SetDoNotDisturb(true),
+            ControlAction::SessionLock,
+            ControlAction::SessionSuspend,
+        ];
+        for action in actions {
+            let encoded = serde_json::to_string(&action).expect("serialize");
+            let decoded: ControlAction = serde_json::from_str(&encoded).expect("deserialize");
+            assert_eq!(decoded, action);
+        }
     }
 }
