@@ -18,12 +18,19 @@ pub struct NotificationRecord {
     pub timestamp_unix_secs: u64,
 }
 
+/// Actions issued from the Notification Centre UI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum NotificationAction {
+    Dismiss(u32),
+    ClearAll,
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{NotificationRecord, NotificationUrgency};
+    use super::{NotificationAction, NotificationRecord, NotificationUrgency};
 
     #[test]
-    fn notification_record_json_roundtrip() {
+    fn notification_record_and_action_json_roundtrip() {
         let record = NotificationRecord {
             id: 42,
             app_name: "Files".to_string(),
@@ -36,5 +43,10 @@ mod tests {
         let encoded = serde_json::to_string(&record).expect("serialize");
         let decoded: NotificationRecord = serde_json::from_str(&encoded).expect("deserialize");
         assert_eq!(decoded, record);
+
+        let action = NotificationAction::Dismiss(42);
+        let act_json = serde_json::to_string(&action).expect("serialize action");
+        let act_dec: NotificationAction = serde_json::from_str(&act_json).expect("deser action");
+        assert_eq!(act_dec, action);
     }
 }
