@@ -1,5 +1,7 @@
 //! Typed configuration schema and TOML serialization for Mavericks.
 
+use std::path::PathBuf;
+
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -10,6 +12,9 @@ pub enum ConfigError {
 
     #[error("failed to serialize configuration TOML: {0}")]
     Serialize(#[from] toml::ser::Error),
+
+    #[error("failed to read configuration file: {0}")]
+    Io(#[from] std::io::Error),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +62,7 @@ pub struct DockConfig {
     pub floating: bool,
     pub auto_hide: bool,
     pub magnification: bool,
+    pub pinned_apps: Vec<String>,
 }
 
 impl Default for DockConfig {
@@ -66,6 +72,28 @@ impl Default for DockConfig {
             floating: true,
             auto_hide: false,
             magnification: true,
+            pinned_apps: vec![
+                "org.gnome.Nautilus.desktop".to_string(),
+                "org.gnome.Console.desktop".to_string(),
+                "org.gnome.TextEditor.desktop".to_string(),
+                "firefox.desktop".to_string(),
+            ],
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WidgetConfig {
+    pub id: String,
+    pub enabled: bool,
+}
+
+impl Default for WidgetConfig {
+    fn default() -> Self {
+        Self {
+            id: "clock".to_string(),
+            enabled: true,
         }
     }
 }
@@ -75,6 +103,8 @@ impl Default for DockConfig {
 pub struct DesktopConfig {
     pub widgets_enabled: bool,
     pub show_icons: bool,
+    pub wallpaper_path: Option<String>,
+    pub widgets: Vec<WidgetConfig>,
 }
 
 impl Default for DesktopConfig {
@@ -82,6 +112,21 @@ impl Default for DesktopConfig {
         Self {
             widgets_enabled: true,
             show_icons: true,
+            wallpaper_path: None,
+            widgets: vec![
+                WidgetConfig {
+                    id: "clock".to_string(),
+                    enabled: true,
+                },
+                WidgetConfig {
+                    id: "calendar".to_string(),
+                    enabled: true,
+                },
+                WidgetConfig {
+                    id: "system-monitor".to_string(),
+                    enabled: true,
+                },
+            ],
         }
     }
 }
@@ -137,6 +182,33 @@ impl MavericksConfig {
     pub fn to_toml_string(&self) -> Result<String, ConfigError> {
         Ok(toml::to_string_pretty(self)?)
     }
+
+    /// Returns `$XDG_CONFIG_HOME/mavericks/config.toml` or `~/.config/mavericks/config.toml`.
+    pub fn default_config_path() -> Option<PathBuf> {
+        if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME")
+            && !xdg.is_empty()
+        {
+            return Some(PathBuf::from(xdg).join("mavericks").join("config.toml"));
+        }
+        std::env::var_os("HOME").filter(|h| !h.is_empty()).map(|h| {
+            PathBuf::from(h)
+                .join(".config")
+                .join("mavericks")
+                .join("config.toml")
+        })
+    }
+
+    /// Loads config from [`Self::default_config_path()`], returning `(config, loaded_from_file)`.
+    pub fn load_from_default_path() -> Result<(Self, bool), ConfigError> {
+        let Some(path) = Self::default_config_path() else {
+            return Ok((Self::default(), false));
+        };
+        if !path.exists() {
+            return Ok((Self::default(), false));
+        }
+        let raw = std::fs::read_to_string(path)?;
+        Ok((Self::from_toml_str(&raw)?, true))
+    }
 }
 
 #[cfg(test)]
@@ -149,6 +221,9 @@ mod tests {
         let raw = cfg.to_toml_string().expect("serialize");
         let parsed = MavericksConfig::from_toml_str(&raw).expect("deserialize");
         assert_eq!(parsed, cfg);
+        assert_eq!(parsed.dock.pinned_apps.len(), 4);
+        assert_eq!(parsed.desktop.widgets.len(), 3);
+        assert!(parsed.desktop.wallpaper_path.is_none());
     }
 
     #[test]
@@ -157,11 +232,20 @@ mod tests {
             r#"
             [animation]
             reduced_motion = true
+
+            [desktop]
+            wallpaper_path = "/usr/share/backgrounds/mavericks.jpg"
             "#,
         )
         .expect("parse partial");
         assert!(parsed.animation.reduced_motion);
+        assert_eq!(
+            parsed.desktop.wallpaper_path.as_deref(),
+            Some("/usr/share/backgrounds/mavericks.jpg")
+        );
         assert_eq!(parsed.panel.height, 38);
         assert!(parsed.dock.floating);
+        assert_eq!(parsed.dock.pinned_apps.len(), 4);
+        assert_eq!(parsed.desktop.widgets.len(), 3);
     }
 }
