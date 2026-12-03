@@ -246,6 +246,48 @@ window.mavericks-layer-window {{
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }}
+
+.mavericks-lock-card,
+.mavericks-greeter-card {{
+    background-color: {popover_bg};
+    border-radius: {r_xlarge}px;
+    border: 1px solid {surface_border};
+    padding: 28px 32px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+}}
+
+.lock-clock-time {{
+    font-size: 4.8em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: {text_primary};
+}}
+
+.lock-clock-date {{
+    font-size: 1.2em;
+    font-weight: 500;
+    color: {text_secondary};
+}}
+
+.lock-avatar {{
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid {surface_border};
+    border-radius: 999px;
+    padding: 18px;
+}}
+
+.lock-password-entry {{
+    background-color: rgba(255, 255, 255, 0.10);
+    color: {text_primary};
+    border: 1px solid {surface_border};
+    border-radius: 999px;
+    padding: 8px 16px;
+}}
+
+.lock-error-label {{
+    color: #ff7b63;
+    font-weight: 600;
+}}
 "#,
         text_primary = tokens.colors.text_primary,
         text_secondary = tokens.colors.text_secondary,
@@ -292,6 +334,9 @@ mod tests {
             ".cc-tile-active",
             ".mavericks-notification-toast",
             ".notification-badge",
+            ".mavericks-lock-card",
+            ".lock-clock-time",
+            ".lock-password-entry",
         ] {
             assert!(css.contains(selector), "missing selector {selector}");
         }
