@@ -4,4 +4,5 @@ pub mod common;
 pub mod compositor;
 pub mod handoff;
 pub mod menu;
+pub mod session;
 pub mod system;
